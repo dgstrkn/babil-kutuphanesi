@@ -1,36 +1,65 @@
 import { ALPHABET, PAGE_LENGTH, PAGES, SHELVES, VOLUMES, WALLS } from '../core/babel';
 
-export function AboutView() {
+interface AboutViewProps {
+  onBackToPortal: () => void;
+  onOpenReference: () => void;
+}
+
+export function AboutView({ onBackToPortal, onOpenReference }: AboutViewProps) {
   return (
-    <div className="home-prose" style={{ marginTop: '12px' }}>
-      <h2 style={{ textAlign: 'center', fontWeight: 'normal' }}>
-        Kuram ve Hakkında
-      </h2>
+    <div className="about-container">
+      <h2>Hakkında</h2>
+      <hr className="babel-hr" />
 
       <p>
         Babil Kütüphanesi, Jorge Luis Borges&rsquo;in aynı adlı öyküsünde
-        anlatılan evrensel kütüphaneyi ve Jonathan Basile&rsquo;nin{' '}
-        <code>libraryofbabel.info</code> projesini temel alır.
+        betimlenen evrensel kütüphaneyi dijital ortamda canlandıran{' '}
+        <a
+          className="intext"
+          href="https://libraryofbabel.info"
+          target="_blank"
+          rel="noreferrer"
+        >
+          libraryofbabel.info
+        </a>{' '}
+        projesinin birebir Türkçe uyarlamasıdır.
       </p>
 
       <p>
-        Bu Türkçe uyarlama, 29 Türkçe küçük harf, boşluk, virgül ve noktadan
-        oluşan 32 karakterlik bir alfabe kullanır:{' '}
-        <code>{ALPHABET}</code>.
+        Bu kütüphane, 29 Türkçe küçük harf, boşluk, virgül ve noktadan oluşan
+        32 karakterlik alfabe ile yazılabilecek her olası {PAGES} sayfalık
+        kitabı içerir: <code>{ALPHABET}</code>.
       </p>
 
       <p>
-        Her cilt {PAGES} sayfadan, her sayfa 40 satır ve satır başına 80
-        karakterden (toplam {PAGE_LENGTH} karakter) oluşur. Her altıgende{' '}
-        {WALLS} duvar, her duvarda {SHELVES} raf ve her rafta {VOLUMES} cilt
-        bulunur.
+        Her altıgen galeri {WALLS} kitap duvarından, her duvar {SHELVES} raftan,
+        her raf {VOLUMES} ciltten ve her cilt {PAGES} sayfadan oluşur. Her
+        sayfada 40 satır ve her satırda 80 karakter (toplam {PAGE_LENGTH}{' '}
+        karakter) yer alır.
       </p>
 
+      <h2>Nereden başlamalı?</h2>
       <p>
-        Kitaplar bir veritabanında saklanmaz; adres ile sayfa içeriği arasında
-        birebir ve tersinir 16.000-bitlik bir Feistel ağı kullanılarak anlık
-        olarak üretilir. Böylece 32³²⁰⁰ olası Türkçe sayfanın tamamı deterministik
-        olarak adreslenebilir.
+        Henüz nereye bakacağınızdan emin değilseniz{' '}
+        <button
+          type="button"
+          className="babel-link intext"
+          onClick={onOpenReference}
+        >
+          Referans Altıgeni
+        </button>{' '}
+        sayfasını ziyaret edebilirsiniz.
+      </p>
+
+      <hr className="babel-hr" />
+      <p style={{ textAlign: 'center', fontSize: '18px' }}>
+        <button
+          type="button"
+          className="babel-link intext"
+          onClick={onBackToPortal}
+        >
+          Portala Dön
+        </button>
       </p>
     </div>
   );

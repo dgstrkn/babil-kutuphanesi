@@ -1,6 +1,5 @@
-import { FormEvent, useState } from 'react';
+import { FormEvent, KeyboardEvent, useState } from 'react';
 import {
-  ALPHABET,
   PAGE_LENGTH,
   PageAddress,
   SearchResult,
@@ -14,10 +13,10 @@ import {
 interface SearchViewProps {
   onOpenSearchResult: (result: SearchResult) => void;
   onOpenTitleResult: (addr: PageAddress) => void;
+  onBackToPortal: () => void;
 }
 
 interface SearchBundle {
-  normalized: string;
   exact: SearchResult;
   randomPadded: SearchResult;
   titleMatch: VolumeAddress;
@@ -26,78 +25,86 @@ interface SearchBundle {
 export function SearchView({
   onOpenSearchResult,
   onOpenTitleResult,
+  onBackToPortal,
 }: SearchViewProps) {
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<SearchBundle | null>(null);
 
   const normalized = normalizeTurkishText(query).slice(0, PAGE_LENGTH);
 
-  const handleSubmit = (e: FormEvent) => {
-    e.preventDefault();
+  const runSearch = () => {
     if (!normalized) return;
     const exact = searchPage(normalized, 'exact');
     const randomPadded = searchPage(normalized, 'padded_random');
     const titleMatch = searchTitle(normalized.slice(0, TITLE_LENGTH));
-    setResults({
-      normalized,
-      exact,
-      randomPadded,
-      titleMatch,
-    });
+    setResults({ exact, randomPadded, titleMatch });
+  };
+
+  const handleSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    runSearch();
+  };
+
+  const handleKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      runSearch();
+    }
   };
 
   return (
-    <div style={{ textAlign: 'center' }}>
-      <h2>Ara</h2>
-      <p style={{ maxWidth: '620px', margin: '0 auto 14px' }}>
-        3.200 karaktere kadar herhangi bir Türkçe metni arayın. Yalnızca
-        29 Türkçe küçük harf, boşluk, virgül ve nokta kullanılabilir
-        (büyük harfler otomatik dönüştürülür).
-      </p>
-
+    <div className="search-container">
       <form onSubmit={handleSubmit}>
+        <p style={{ marginBottom: '14px' }}>
+          En fazla 3200 karakter girin:
+        </p>
         <div>
           <textarea
-            className="classic-textarea"
+            id="find"
+            className="search-textarea"
+            maxLength={3200}
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Aramak istediğiniz metni buraya yazın..."
+            onChange={(e) => {
+              setQuery(e.target.value);
+              if (results) setResults(null);
+            }}
+            onKeyDown={handleKeyDown}
+            autoFocus
           />
         </div>
-        <div style={{ fontSize: '13px', color: '#555', margin: '6px 0 12px' }}>
-          {normalized.length} / {PAGE_LENGTH} karakter · Alfabe:{' '}
-          <code>{ALPHABET}</code>
-        </div>
-        <div>
+        <p className="search-advice">
+          Kütüphane yalnızca küçük Türkçe harfler, boşluk, virgül ve nokta
+          içerir.
+        </p>
+        <p>
           <button
             type="submit"
-            className="classic-btn"
+            className="babel-btn"
+            style={{ width: '100px' }}
             disabled={!normalized}
           >
             Ara
           </button>
-        </div>
+        </p>
       </form>
 
       {results && (
         <div className="search-results">
-          <h3>Arama Sonuçları</h3>
-
           <div className="search-result-item">
             <div>
               <button
                 type="button"
-                className="link-btn"
+                className="babel-link intext"
                 onClick={() => onOpenSearchResult(results.exact)}
               >
                 Tam Eşleşme (yalnızca bu metin, geri kalanı boşluk)
               </button>
             </div>
             <div className="search-result-addr">
-              Altıgen: {results.exact.address.hex.slice(0, 36)}
-              {results.exact.address.hex.length > 36 ? '...' : ''} · Duvar{' '}
-              {results.exact.address.wall} · Raf {results.exact.address.shelf} ·
-              Cilt {results.exact.address.volume} · Sayfa{' '}
+              Altıgen {results.exact.address.hex.slice(0, 32)}
+              {results.exact.address.hex.length > 32 ? '...' : ''}, Duvar{' '}
+              {results.exact.address.wall}, Raf {results.exact.address.shelf},
+              Cilt {results.exact.address.volume}, Sayfa{' '}
               {results.exact.address.page}
             </div>
           </div>
@@ -106,18 +113,18 @@ export function SearchView({
             <div>
               <button
                 type="button"
-                className="link-btn"
+                className="babel-link intext"
                 onClick={() => onOpenSearchResult(results.randomPadded)}
               >
                 Rastgele Karakterlerle (metniniz rastgele harflerin arasında)
               </button>
             </div>
             <div className="search-result-addr">
-              Altıgen: {results.randomPadded.address.hex.slice(0, 36)}
-              {results.randomPadded.address.hex.length > 36 ? '...' : ''} ·
-              Duvar {results.randomPadded.address.wall} · Raf{' '}
-              {results.randomPadded.address.shelf} · Cilt{' '}
-              {results.randomPadded.address.volume} · Sayfa{' '}
+              Altıgen {results.randomPadded.address.hex.slice(0, 32)}
+              {results.randomPadded.address.hex.length > 32 ? '...' : ''},
+              Duvar {results.randomPadded.address.wall}, Raf{' '}
+              {results.randomPadded.address.shelf}, Cilt{' '}
+              {results.randomPadded.address.volume}, Sayfa{' '}
               {results.randomPadded.address.page}
             </div>
           </div>
@@ -126,7 +133,7 @@ export function SearchView({
             <div>
               <button
                 type="button"
-                className="link-btn"
+                className="babel-link intext"
                 onClick={() =>
                   onOpenTitleResult({ ...results.titleMatch, page: 1 })
                 }
@@ -135,13 +142,22 @@ export function SearchView({
               </button>
             </div>
             <div className="search-result-addr">
-              Altıgen: {results.titleMatch.hex} · Duvar{' '}
-              {results.titleMatch.wall} · Raf {results.titleMatch.shelf} · Cilt{' '}
-              {results.titleMatch.volume}
+              Altıgen {results.titleMatch.hex}, Duvar {results.titleMatch.wall},
+              Raf {results.titleMatch.shelf}, Cilt {results.titleMatch.volume}
             </div>
           </div>
         </div>
       )}
+
+      <p style={{ marginTop: '20px', fontSize: '17px' }}>
+        <button
+          type="button"
+          className="babel-link intext"
+          onClick={onBackToPortal}
+        >
+          Portala Dön
+        </button>
+      </p>
     </div>
   );
 }

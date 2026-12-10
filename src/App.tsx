@@ -9,16 +9,22 @@ import {
   getRandomAddress,
   normalizeHexName,
 } from './core/babel';
+import { NestedHexagons } from './components/NestedHexagons';
+import { PermutableLink } from './components/PermutableLink';
 import { BookReader } from './components/BookReader';
 import { BrowseView } from './components/BrowseView';
 import { SearchView } from './components/SearchView';
 import { AboutView } from './components/AboutView';
+import { ReferenceHexView } from './components/ReferenceHexView';
+import { TheoryView } from './components/TheoryView';
 
 type Route =
   | { view: 'home' }
   | { view: 'browse' }
   | { view: 'search' }
   | { view: 'about' }
+  | { view: 'reference' }
+  | { view: 'theory' }
   | { view: 'read'; address: PageAddress };
 
 function clamp(n: number, min: number, max: number): number {
@@ -33,6 +39,8 @@ function parseHash(): Route {
   if (parts[0] === 'gozat') return { view: 'browse' };
   if (parts[0] === 'ara') return { view: 'search' };
   if (parts[0] === 'hakkinda') return { view: 'about' };
+  if (parts[0] === 'referans') return { view: 'reference' };
+  if (parts[0] === 'kuram') return { view: 'theory' };
   if (parts[0] === 'oku' && parts.length >= 6) {
     return {
       view: 'read',
@@ -85,139 +93,110 @@ export default function App() {
     openAddress(res.address, false);
   };
 
+  if (route.view === 'home') {
+    return (
+      <div className="portal-container">
+        <div style={{ paddingTop: '16px', paddingBottom: '18px' }}>
+          <NestedHexagons />
+        </div>
+
+        <ul className="portal-menu">
+          <li>
+            <PermutableLink
+              label="Göz At"
+              onClick={() => navigateHash('#/gozat')}
+            />
+          </li>
+          <li>
+            <PermutableLink
+              label="Ara"
+              onClick={() => navigateHash('#/ara')}
+            />
+          </li>
+          <li>
+            <PermutableLink label="Rastgele" onClick={handleRandom} />
+          </li>
+          <li>
+            <PermutableLink
+              label="Hakkında"
+              onClick={() => navigateHash('#/hakkinda')}
+            />
+          </li>
+          <li>
+            <PermutableLink
+              prefix="Referans"
+              label="Altıgeni"
+              onClick={() => navigateHash('#/referans')}
+            />
+          </li>
+          <li>
+            <PermutableLink
+              label="Kuram"
+              onClick={() => navigateHash('#/kuram')}
+            />
+          </li>
+        </ul>
+
+        <div style={{ paddingTop: '10px', paddingBottom: '4px' }}>
+          <NestedHexagons />
+        </div>
+
+        <h5 className="portal-epigraph">
+          Bu sanatla 29 harfin çeşitlemelerini temaşa edebilirsiniz
+        </h5>
+      </div>
+    );
+  }
+
+  if (route.view === 'browse') {
+    return (
+      <BrowseView
+        onOpenAddress={(addr) => openAddress(addr, true)}
+        onBackToPortal={() => navigateHash('#/')}
+      />
+    );
+  }
+
+  if (route.view === 'search') {
+    return (
+      <SearchView
+        onOpenSearchResult={handleFoundPage}
+        onOpenTitleResult={(addr) => openAddress(addr, true)}
+        onBackToPortal={() => navigateHash('#/')}
+      />
+    );
+  }
+
+  if (route.view === 'about') {
+    return (
+      <AboutView
+        onBackToPortal={() => navigateHash('#/')}
+        onOpenReference={() => navigateHash('#/referans')}
+      />
+    );
+  }
+
+  if (route.view === 'reference') {
+    return (
+      <ReferenceHexView
+        onOpenResult={handleFoundPage}
+        onOpenAddress={(addr) => openAddress(addr, true)}
+        onBackToPortal={() => navigateHash('#/')}
+      />
+    );
+  }
+
+  if (route.view === 'theory') {
+    return <TheoryView onBackToPortal={() => navigateHash('#/')} />;
+  }
+
   return (
-    <div className="page-wrap">
-      {route.view !== 'home' && (
-        <nav className="top-nav">
-          <a
-            href="#/"
-            onClick={(e) => {
-              e.preventDefault();
-              navigateHash('#/');
-            }}
-          >
-            Ana Sayfa
-          </a>
-          <button
-            type="button"
-            className={`link-btn ${route.view === 'browse' ? 'nav-active' : ''}`}
-            onClick={() => navigateHash('#/gozat')}
-          >
-            Göz At
-          </button>
-          <button
-            type="button"
-            className={`link-btn ${route.view === 'search' ? 'nav-active' : ''}`}
-            onClick={() => navigateHash('#/ara')}
-          >
-            Ara
-          </button>
-          <button type="button" className="link-btn" onClick={handleRandom}>
-            Rastgele
-          </button>
-          <button
-            type="button"
-            className={`link-btn ${route.view === 'about' ? 'nav-active' : ''}`}
-            onClick={() => navigateHash('#/hakkinda')}
-          >
-            Kuram
-          </button>
-        </nav>
-      )}
-
-      <main>
-        {route.view === 'home' && (
-          <div className="home-container">
-            <h1 className="home-title">Babil Kütüphanesi</h1>
-            <p className="home-subtitle">
-              &ldquo;Evren (başkalarının Kütüphane dediği) belirsiz, belki de
-              sonsuz sayıda altıgen galeriden oluşur.&rdquo;
-            </p>
-
-            <div className="home-menu">
-              <button
-                type="button"
-                className="link-btn"
-                onClick={() => navigateHash('#/gozat')}
-              >
-                Göz At
-              </button>
-              <button
-                type="button"
-                className="link-btn"
-                onClick={() => navigateHash('#/ara')}
-              >
-                Ara
-              </button>
-              <button
-                type="button"
-                className="link-btn"
-                onClick={handleRandom}
-              >
-                Rastgele
-              </button>
-              <button
-                type="button"
-                className="link-btn"
-                onClick={() => navigateHash('#/hakkinda')}
-              >
-                Kuram
-              </button>
-            </div>
-
-            <div className="home-prose">
-              <p>
-                Babil Kütüphanesi, 32 karakterlik Türkçe alfabe (29 küçük harf,
-                boşluk, virgül ve nokta) ile yazılmış ve yazılabilecek 410
-                sayfalık her olası kitabı barındıran sanal bir kütüphanedir.
-              </p>
-              <p>
-                Her altıgen galeri dört kitap duvarından oluşur; her duvarda
-                beş raf, her rafta otuz iki cilt bulunur. Sayfalar bir
-                veritabanında saklanmaz, bulundukları koordinata göre anlık
-                olarak hesaplanır.
-              </p>
-              <p>
-                Aklınıza gelen herhangi bir Türkçe cümleyi aratarak onun
-                kütüphanedeki değişmez adresini bulabilir veya raflar arasında
-                rastgele gezinebilirsiniz.
-              </p>
-            </div>
-          </div>
-        )}
-
-        {route.view === 'browse' && (
-          <BrowseView onOpenAddress={(addr) => openAddress(addr, true)} />
-        )}
-
-        {route.view === 'search' && (
-          <SearchView
-            onOpenSearchResult={handleFoundPage}
-            onOpenTitleResult={(addr) => openAddress(addr, true)}
-          />
-        )}
-
-        {route.view === 'about' && <AboutView />}
-
-        {route.view === 'read' && (
-          <BookReader
-            address={route.address}
-            highlightRange={highlightRange}
-            onNavigate={(next) => openAddress(next, true)}
-          />
-        )}
-      </main>
-
-      <footer className="classic-footer">
-        Türkçe Babil Kütüphanesi ·{' '}
-        <a
-          href="https://github.com/dgstrkn/babil-kutuphanesi"
-          target="_blank"
-          rel="noreferrer"
-        >
-          GitHub
-        </a>
-      </footer>
-    </div>
+    <BookReader
+      address={route.address}
+      highlightRange={highlightRange}
+      onNavigate={(next) => openAddress(next, true)}
+      onBackToBrowse={() => navigateHash('#/gozat')}
+      onBackToPortal={() => navigateHash('#/')}
+    />
   );
 }

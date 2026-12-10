@@ -1,4 +1,4 @@
-import { ReactNode, useMemo, useState } from 'react';
+import { FormEvent, ReactNode, useEffect, useMemo, useState } from 'react';
 import {
   LINE_LENGTH,
   PAGES,
@@ -12,16 +12,25 @@ interface BookReaderProps {
   address: PageAddress;
   highlightRange?: { start: number; length: number } | null;
   onNavigate: (next: PageAddress) => void;
+  onBackToBrowse: () => void;
+  onBackToPortal: () => void;
 }
 
 export function BookReader({
   address,
   highlightRange,
   onNavigate,
+  onBackToBrowse,
+  onBackToPortal,
 }: BookReaderProps) {
   const [highlightWords, setHighlightWords] = useState(false);
   const [copied, setCopied] = useState(false);
   const [showFullHex, setShowFullHex] = useState(false);
+  const [pageInput, setPageInput] = useState(String(address.page));
+
+  useEffect(() => {
+    setPageInput(String(address.page));
+  }, [address.page]);
 
   const pageText = useMemo(() => getPage(address), [address]);
   const title = useMemo(() => getVolumeTitle(address), [address]);
@@ -89,94 +98,179 @@ export function BookReader({
     return lines;
   }, [pageText, highlightRange, highlightWords, wordSpans]);
 
-  const handleCopyLink = async () => {
+  const handlePageSubmit = (e: FormEvent) => {
+    e.preventDefault();
+    const num = Number(pageInput);
+    if (!Number.isNaN(num)) {
+      const clamped = Math.max(1, Math.min(PAGES, Math.floor(num)));
+      setPageInput(String(clamped));
+      onNavigate({ ...address, page: clamped });
+    }
+  };
+
+  const handleCopyBookmark = async () => {
     try {
       await navigator.clipboard.writeText(window.location.href);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      // Clipboard fallback ignored
+      // Clipboard API fallback ignored
     }
   };
 
+  const handleDownload = () => {
+    const formattedLines: string[] = [];
+    for (let row = 0; row < 40; row++) {
+      formattedLines.push(pageText.slice(row * LINE_LENGTH, (row + 1) * LINE_LENGTH));
+    }
+    const content = [
+      `Başlık: ${title}`,
+      `Altıgen: ${address.hex}`,
+      `Konum: Duvar ${address.wall}, Raf ${address.shelf}, Cilt ${address.volume}, Sayfa ${address.page}`,
+      '',
+      ...formattedLines,
+    ].join('\n');
+
+    const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `babil-d${address.wall}-r${address.shelf}-c${address.volume}-s${address.page}.txt`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
+
   const shortHex =
-    address.hex.length > 32 ? `${address.hex.slice(0, 32)}...` : address.hex;
+    address.hex.length > 10 ? `${address.hex.slice(0, 10)}...` : address.hex;
+  const volStr = String(address.volume).padStart(2, '0');
+  const coordLabel = `${shortHex}-d${address.wall}-r${address.shelf}-c${volStr}`;
 
   return (
-    <div className="book-reader">
-      <div className="book-vol-title">{title}</div>
-
-      <div className="book-addr-line">
-        Altıgen:{' '}
-        <button
-          type="button"
-          className="link-btn hex-inline"
-          onClick={() => setShowFullHex((v) => !v)}
-          title="Tam altıgen adresini göster/gizle"
-        >
-          {showFullHex ? address.hex : shortHex}
-        </button>{' '}
-        | Duvar: {address.wall} | Raf: {address.shelf} | Cilt: {address.volume}
+    <div className="book-container">
+      <div className="book-sidebar">
+        <ul className="book-sidebar-list">
+          <li>
+            <button
+              type="button"
+              className="babel-link"
+              onClick={() => setShowFullHex((v) => !v)}
+              title="Tam altıgen adresini göster/gizle"
+            >
+              {coordLabel}
+            </button>
+          </li>
+          <li>
+            <button
+              type="button"
+              className="babel-link"
+              onClick={onBackToBrowse}
+            >
+              Göz At
+            </button>
+          </li>
+          <li>
+            <b>Tek Sayfa</b>
+          </li>
+          <li>
+            <button
+              type="button"
+              className="babel-link"
+              onClick={() => setHighlightWords((v) => !v)}
+            >
+              {highlightWords
+                ? `Türkçeleştir (${wordSpans.length})`
+                : 'Türkçeleştir'}
+            </button>
+          </li>
+          <li>
+            <button
+              type="button"
+              className="babel-link"
+              onClick={handleCopyBookmark}
+            >
+              {copied ? 'Kopyalandı' : 'Yer İmi'}
+            </button>
+          </li>
+          <li>
+            <button
+              type="button"
+              className="babel-link"
+              onClick={handleDownload}
+            >
+              İndir
+            </button>
+          </li>
+          <li>
+            <button
+              type="button"
+              className="babel-link"
+              onClick={onBackToPortal}
+            >
+              Portala Dön
+            </button>
+          </li>
+        </ul>
       </div>
 
-      <div className="book-toolbar">
-        <button
-          type="button"
-          className="classic-btn"
-          disabled={address.page <= 1}
-          onClick={() =>
-            onNavigate({ ...address, page: Math.max(1, address.page - 1) })
-          }
-        >
-          &lt; Önceki
-        </button>
-
-        <span>
-          Sayfa{' '}
-          <select
-            className="classic-select"
-            value={address.page}
-            onChange={(e) =>
-              onNavigate({ ...address, page: Number(e.target.value) })
-            }
+      <div className="book-main">
+        {showFullHex && (
+          <div
+            style={{
+              maxWidth: '640px',
+              margin: '0 auto 12px',
+              wordBreak: 'break-all',
+              fontSize: '11px',
+              color: '#444444',
+            }}
           >
-            {Array.from({ length: PAGES }, (_, i) => i + 1).map((p) => (
-              <option key={p} value={p}>
-                {p}
-              </option>
-            ))}
-          </select>{' '}
-          / {PAGES}
-        </span>
+            Altıgen: {address.hex}
+          </div>
+        )}
 
-        <button
-          type="button"
-          className="classic-btn"
-          disabled={address.page >= PAGES}
-          onClick={() =>
-            onNavigate({ ...address, page: Math.min(PAGES, address.page + 1) })
-          }
-        >
-          Sonraki &gt;
-        </button>
+        <form onSubmit={handlePageSubmit}>
+          <button
+            type="button"
+            className="babel-link"
+            disabled={address.page <= 1}
+            onClick={() =>
+              onNavigate({ ...address, page: Math.max(1, address.page - 1) })
+            }
+            style={{ marginRight: '10px' }}
+          >
+            &lt;
+          </button>
+          <span>
+            Sayfa{' '}
+            <input
+              type="text"
+              className="book-page-input"
+              maxLength={3}
+              value={pageInput}
+              onChange={(e) => setPageInput(e.target.value)}
+            />{' '}
+            / {PAGES}
+          </span>
+          <button
+            type="button"
+            className="babel-link"
+            disabled={address.page >= PAGES}
+            onClick={() =>
+              onNavigate({
+                ...address,
+                page: Math.min(PAGES, address.page + 1),
+              })
+            }
+            style={{ marginLeft: '10px' }}
+          >
+            &gt;
+          </button>
+        </form>
 
-        <button
-          type="button"
-          className="classic-btn"
-          onClick={() => setHighlightWords((v) => !v)}
-        >
-          {highlightWords
-            ? `Türkçeleştir (${wordSpans.length})`
-            : 'Türkçeleştir'}
-        </button>
+        <h3>{title}</h3>
 
-        <button type="button" className="classic-btn" onClick={handleCopyLink}>
-          {copied ? 'Kopyalandı' : 'Yer İmi'}
-        </button>
-      </div>
-
-      <div className="book-page-box">
-        <div className="book-page-mono">{renderedLines}</div>
+        <pre id="textblock">{renderedLines}</pre>
       </div>
     </div>
   );
