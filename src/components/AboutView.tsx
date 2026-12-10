@@ -13,7 +13,8 @@ export function AboutView({ onBackToPortal, onOpenReference }: AboutViewProps) {
 
       <p>
         Babil Kütüphanesi, Jorge Luis Borges&rsquo;in aynı adlı öyküsünde
-        betimlenen evrensel kütüphaneyi dijital ortamda canlandıran{' '}
+        betimlenen evrensel kütüphaneyi dijital ortamda hayata geçiren{' '}
+        <strong>Jonathan Basile</strong>&rsquo;nin{' '}
         <a
           className="intext"
           href="https://libraryofbabel.info"
@@ -22,11 +23,13 @@ export function AboutView({ onBackToPortal, onOpenReference }: AboutViewProps) {
         >
           libraryofbabel.info
         </a>{' '}
-        projesinin birebir Türkçe uyarlamasıdır.
+        projesinin ve arayüz tasarımının birebir Türkçe uyarlamasıdır. Göz At
+        bölümündeki altıgen galeri çizimleri <strong>Antonio Toca Fernandez</strong>&rsquo;e
+        aittir.
       </p>
 
       <p>
-        Bu kütüphane, 29 Türkçe küçük harf, boşluk, virgül ve noktadan oluşan
+        Bu Türkçe sürüm, 29 Türkçe küçük harf, boşluk, virgül ve noktadan oluşan
         32 karakterlik alfabe ile yazılabilecek her olası {PAGES} sayfalık
         kitabı içerir: <code>{ALPHABET}</code>.
       </p>

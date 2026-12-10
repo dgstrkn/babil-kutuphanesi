@@ -9,7 +9,6 @@ import {
   getRandomAddress,
   normalizeHexName,
 } from './core/babel';
-import { NestedHexagons } from './components/NestedHexagons';
 import { PermutableLink } from './components/PermutableLink';
 import { BookReader } from './components/BookReader';
 import { BrowseView } from './components/BrowseView';
@@ -96,54 +95,100 @@ export default function App() {
   if (route.view === 'home') {
     return (
       <div className="portal-container">
-        <div style={{ paddingTop: '16px', paddingBottom: '18px' }}>
-          <NestedHexagons />
+        <img
+          src="./img/hex802.png"
+          alt="İç İçe Altıgenler"
+          width={80}
+          height={80}
+          style={{
+            display: 'block',
+            marginLeft: 'auto',
+            marginRight: 'auto',
+            paddingTop: '16px',
+            paddingBottom: '27px',
+            boxSizing: 'content-box',
+          }}
+        />
+
+        <div style={{ position: 'relative', top: '-20px' }}>
+          <ul className="portal-menu">
+            <li>
+              <PermutableLink
+                label="Göz At"
+                onClick={() => navigateHash('#/gozat')}
+              />
+            </li>
+            <li>
+              <PermutableLink
+                label="Ara"
+                onClick={() => navigateHash('#/ara')}
+              />
+            </li>
+            <li>
+              <PermutableLink label="Rastgele" onClick={handleRandom} />
+            </li>
+            <li>
+              <PermutableLink
+                label="Hakkında"
+                onClick={() => navigateHash('#/hakkinda')}
+              />
+            </li>
+            <li>
+              <PermutableLink
+                prefix="Referans"
+                label="Altıgeni"
+                onClick={() => navigateHash('#/referans')}
+              />
+            </li>
+            <li>
+              <PermutableLink
+                label="Kuram"
+                onClick={() => navigateHash('#/kuram')}
+              />
+            </li>
+          </ul>
         </div>
 
-        <ul className="portal-menu">
-          <li>
-            <PermutableLink
-              label="Göz At"
-              onClick={() => navigateHash('#/gozat')}
-            />
-          </li>
-          <li>
-            <PermutableLink
-              label="Ara"
-              onClick={() => navigateHash('#/ara')}
-            />
-          </li>
-          <li>
-            <PermutableLink label="Rastgele" onClick={handleRandom} />
-          </li>
-          <li>
-            <PermutableLink
-              label="Hakkında"
-              onClick={() => navigateHash('#/hakkinda')}
-            />
-          </li>
-          <li>
-            <PermutableLink
-              prefix="Referans"
-              label="Altıgeni"
-              onClick={() => navigateHash('#/referans')}
-            />
-          </li>
-          <li>
-            <PermutableLink
-              label="Kuram"
-              onClick={() => navigateHash('#/kuram')}
-            />
-          </li>
-        </ul>
+        <img
+          src="./img/hex802.png"
+          alt="İç İçe Altıgenler"
+          width={80}
+          height={80}
+          style={{
+            display: 'block',
+            marginLeft: 'auto',
+            marginRight: 'auto',
+            position: 'relative',
+            top: '-11px',
+          }}
+        />
 
-        <div style={{ paddingTop: '10px', paddingBottom: '4px' }}>
-          <NestedHexagons />
-        </div>
-
-        <h5 className="portal-epigraph">
+        <h5
+          className="portal-epigraph"
+          style={{ position: 'relative', top: '-8px', textAlign: 'center' }}
+        >
           Bu sanatla 29 harfin çeşitlemelerini temaşa edebilirsiniz
         </h5>
+
+        <p
+          style={{
+            fontFamily: 'Georgia, serif',
+            fontSize: '12px',
+            color: '#666666',
+            textAlign: 'center',
+            marginTop: '14px',
+          }}
+        >
+          Orijinal proje ve tasarım: Jonathan Basile —{' '}
+          <a
+            href="https://libraryofbabel.info"
+            target="_blank"
+            rel="noreferrer"
+            className="intext"
+          >
+            libraryofbabel.info
+          </a>
+        </p>
       </div>
     );
   }
