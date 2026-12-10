@@ -33,15 +33,12 @@ export function BookReader({
 
   const renderedLines = useMemo(() => {
     const lines: ReactNode[] = [];
-
-    // Build character-level annotations for 3200 chars
     const searchStart = highlightRange ? highlightRange.start : -1;
     const searchEnd = highlightRange
       ? highlightRange.start + highlightRange.length
       : -1;
 
-    // Map each char index to highlight class if any
-    const charClass = new Uint8Array(pageText.length); // 0 = none, 1 = search, 2 = word
+    const charClass = new Uint8Array(pageText.length);
     if (highlightWords) {
       for (const sp of wordSpans) {
         for (let i = sp.start; i < sp.end; i++) {
@@ -86,11 +83,7 @@ export function BookReader({
         cur = next;
       }
 
-      lines.push(
-        <div key={row}>
-          {segments}
-        </div>
-      );
+      lines.push(<div key={row}>{segments}</div>);
     }
 
     return lines;
@@ -102,95 +95,46 @@ export function BookReader({
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      // Clipboard API fallback ignored
+      // Clipboard fallback ignored
     }
   };
 
+  const shortHex =
+    address.hex.length > 32 ? `${address.hex.slice(0, 32)}...` : address.hex;
+
   return (
-    <div className="panel">
-      <div className="book-header">
-        <div className="book-title-bar">
-          <div className="book-title-label">Cilt Başlığı</div>
-          <div className="book-title-text">{title}</div>
-        </div>
+    <div className="book-reader">
+      <div className="book-vol-title">{title}</div>
 
-        <div className="address-bar">
-          <div>
-            <strong>Altıgen:</strong>{' '}
-            <span
-              className="hex-badge"
-              title={address.hex}
-              onClick={() => setShowFullHex((v) => !v)}
-              style={{ cursor: 'pointer' }}
-            >
-              {address.hex}
-            </span>
-            {' · '}
-            <strong>Duvar:</strong> {address.wall}
-            {' · '}
-            <strong>Raf:</strong> {address.shelf}
-            {' · '}
-            <strong>Cilt:</strong> {address.volume}
-            {' · '}
-            <strong>Sayfa:</strong> {address.page} / {PAGES}
-          </div>
-
-          <div className="btn-row">
-            <button
-              type="button"
-              className={`btn btn-secondary ${highlightWords ? 'btn-active' : ''}`}
-              onClick={() => setHighlightWords((v) => !v)}
-            >
-              {highlightWords
-                ? `Kelimeler Vurgulandı (${wordSpans.length})`
-                : 'Türkçe Kelimeleri Vurgula'}
-            </button>
-            <button
-              type="button"
-              className="btn btn-secondary"
-              onClick={handleCopyLink}
-            >
-              {copied ? 'Bağlantı Kopyalandı!' : 'Yer İmi Kopyala'}
-            </button>
-          </div>
-        </div>
-
-        {showFullHex && (
-          <div
-            style={{
-              wordBreak: 'break-all',
-              fontFamily: "'Courier Prime', monospace",
-              fontSize: '0.78rem',
-              background: 'var(--bg-parchment)',
-              padding: '0.6rem',
-              border: '1px solid var(--border-subtle)',
-              maxHeight: '140px',
-              overflowY: 'auto',
-            }}
-          >
-            {address.hex}
-          </div>
-        )}
-      </div>
-
-      <div className="page-controls">
+      <div className="book-addr-line">
+        Altıgen:{' '}
         <button
           type="button"
-          className="btn btn-secondary"
+          className="link-btn hex-inline"
+          onClick={() => setShowFullHex((v) => !v)}
+          title="Tam altıgen adresini göster/gizle"
+        >
+          {showFullHex ? address.hex : shortHex}
+        </button>{' '}
+        | Duvar: {address.wall} | Raf: {address.shelf} | Cilt: {address.volume}
+      </div>
+
+      <div className="book-toolbar">
+        <button
+          type="button"
+          className="classic-btn"
           disabled={address.page <= 1}
           onClick={() =>
             onNavigate({ ...address, page: Math.max(1, address.page - 1) })
           }
         >
-          ← Önceki Sayfa
+          &lt; Önceki
         </button>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          <label htmlFor="page-jump">Sayfa:</label>
+        <span>
+          Sayfa{' '}
           <select
-            id="page-jump"
-            className="input-select"
-            style={{ width: 'auto' }}
+            className="classic-select"
             value={address.page}
             onChange={(e) =>
               onNavigate({ ...address, page: Number(e.target.value) })
@@ -201,30 +145,39 @@ export function BookReader({
                 {p}
               </option>
             ))}
-          </select>
-        </div>
+          </select>{' '}
+          / {PAGES}
+        </span>
 
         <button
           type="button"
-          className="btn btn-secondary"
+          className="classic-btn"
           disabled={address.page >= PAGES}
           onClick={() =>
             onNavigate({ ...address, page: Math.min(PAGES, address.page + 1) })
           }
         >
-          Sonraki Sayfa →
+          Sonraki &gt;
+        </button>
+
+        <button
+          type="button"
+          className="classic-btn"
+          onClick={() => setHighlightWords((v) => !v)}
+        >
+          {highlightWords
+            ? `Türkçeleştir (${wordSpans.length})`
+            : 'Türkçeleştir'}
+        </button>
+
+        <button type="button" className="classic-btn" onClick={handleCopyLink}>
+          {copied ? 'Kopyalandı' : 'Yer İmi'}
         </button>
       </div>
 
-      <div className="book-page-frame">
-        <div className="book-page-pre">{renderedLines}</div>
+      <div className="book-page-box">
+        <div className="book-page-mono">{renderedLines}</div>
       </div>
-
-      <p className="meta-note">
-        İpucu: Altıgen adına tıklayarak tam altıgen adresini görebilir veya
-        &ldquo;Yer İmi Kopyala&rdquo; ile bu sayfanın kalıcı bağlantısını
-        paylaşabilirsiniz.
-      </p>
     </div>
   );
 }

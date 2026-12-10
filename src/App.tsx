@@ -86,108 +86,102 @@ export default function App() {
   };
 
   return (
-    <div className="app-shell">
-      <header className="site-header">
-        <div className="header-inner">
+    <div className="page-wrap">
+      {route.view !== 'home' && (
+        <nav className="top-nav">
           <a
             href="#/"
-            className="site-brand"
             onClick={(e) => {
               e.preventDefault();
               navigateHash('#/');
             }}
           >
-            ⬡ Babil Kütüphanesi
+            Ana Sayfa
           </a>
+          <button
+            type="button"
+            className={`link-btn ${route.view === 'browse' ? 'nav-active' : ''}`}
+            onClick={() => navigateHash('#/gozat')}
+          >
+            Göz At
+          </button>
+          <button
+            type="button"
+            className={`link-btn ${route.view === 'search' ? 'nav-active' : ''}`}
+            onClick={() => navigateHash('#/ara')}
+          >
+            Ara
+          </button>
+          <button type="button" className="link-btn" onClick={handleRandom}>
+            Rastgele
+          </button>
+          <button
+            type="button"
+            className={`link-btn ${route.view === 'about' ? 'nav-active' : ''}`}
+            onClick={() => navigateHash('#/hakkinda')}
+          >
+            Kuram
+          </button>
+        </nav>
+      )}
 
-          <nav className="site-nav">
-            <button
-              type="button"
-              className={route.view === 'browse' ? 'active' : ''}
-              onClick={() => navigateHash('#/gozat')}
-            >
-              Göz At
-            </button>
-            <button
-              type="button"
-              className={route.view === 'search' ? 'active' : ''}
-              onClick={() => navigateHash('#/ara')}
-            >
-              Ara
-            </button>
-            <button type="button" onClick={handleRandom}>
-              Rastgele
-            </button>
-            <button
-              type="button"
-              className={route.view === 'about' ? 'active' : ''}
-              onClick={() => navigateHash('#/hakkinda')}
-            >
-              Kuram
-            </button>
-          </nav>
-        </div>
-      </header>
-
-      <main className="main-content">
+      <main>
         {route.view === 'home' && (
-          <div>
-            <section className="home-hero">
-              <div className="hex-emblem">⬡</div>
-              <h1>Babil Kütüphanesi</h1>
-              <p className="home-epigraph">
-                &ldquo;Evren (başkalarının Kütüphane dediği) belirsiz, belki de
-                sonsuz sayıda altıgen galeriden oluşur.&rdquo;
-                <br />
-                — Jorge Luis Borges
-              </p>
-              <p>
-                32 karakterlik Türkçe alfabe ile yazılmış ve yazılabilecek tüm
-                3.200 karakterlik sayfalar bu kütüphanede yer alır.
-              </p>
-            </section>
+          <div className="home-container">
+            <h1 className="home-title">Babil Kütüphanesi</h1>
+            <p className="home-subtitle">
+              &ldquo;Evren (başkalarının Kütüphane dediği) belirsiz, belki de
+              sonsuz sayıda altıgen galeriden oluşur.&rdquo;
+            </p>
 
-            <div className="portal-grid">
-              <div
-                className="portal-card"
+            <div className="home-menu">
+              <button
+                type="button"
+                className="link-btn"
                 onClick={() => navigateHash('#/gozat')}
               >
-                <h2>Göz At</h2>
-                <p>
-                  Altıgen, duvar, raf ve cilt seçerek kütüphanenin raflarında
-                  gezinin.
-                </p>
-              </div>
-
-              <div
-                className="portal-card"
+                Göz At
+              </button>
+              <button
+                type="button"
+                className="link-btn"
                 onClick={() => navigateHash('#/ara')}
               >
-                <h2>Ara</h2>
-                <p>
-                  Yazdığınız herhangi bir Türkçe metnin kütüphanedeki tam
-                  adresini bulun.
-                </p>
-              </div>
-
-              <div className="portal-card" onClick={handleRandom}>
-                <h2>Rastgele</h2>
-                <p>
-                  Rastgele bir altıgene ışınlanın ve gizli Türkçe kelimeleri
-                  keşfedin.
-                </p>
-              </div>
-
-              <div
-                className="portal-card"
+                Ara
+              </button>
+              <button
+                type="button"
+                className="link-btn"
+                onClick={handleRandom}
+              >
+                Rastgele
+              </button>
+              <button
+                type="button"
+                className="link-btn"
                 onClick={() => navigateHash('#/hakkinda')}
               >
-                <h2>Kuram</h2>
-                <p>
-                  Birebir tersinir Türkçe algoritmanın nasıl çalıştığını
-                  inceleyin.
-                </p>
-              </div>
+                Kuram
+              </button>
+            </div>
+
+            <div className="home-prose">
+              <p>
+                Babil Kütüphanesi, 32 karakterlik Türkçe alfabe (29 küçük harf,
+                boşluk, virgül ve nokta) ile yazılmış ve yazılabilecek 410
+                sayfalık her olası kitabı barındıran sanal bir kütüphanedir.
+              </p>
+              <p>
+                Her altıgen galeri dört kitap duvarından oluşur; her duvarda
+                beş raf, her rafta otuz iki cilt bulunur. Sayfalar bir
+                veritabanında saklanmaz, bulundukları koordinata göre anlık
+                olarak hesaplanır.
+              </p>
+              <p>
+                Aklınıza gelen herhangi bir Türkçe cümleyi aratarak onun
+                kütüphanedeki değişmez adresini bulabilir veya raflar arasında
+                rastgele gezinebilirsiniz.
+              </p>
             </div>
           </div>
         )}
@@ -198,8 +192,8 @@ export default function App() {
 
         {route.view === 'search' && (
           <SearchView
-            onFoundPage={handleFoundPage}
-            onFoundTitle={(addr) => openAddress(addr, true)}
+            onOpenSearchResult={handleFoundPage}
+            onOpenTitleResult={(addr) => openAddress(addr, true)}
           />
         )}
 
@@ -214,8 +208,15 @@ export default function App() {
         )}
       </main>
 
-      <footer className="site-footer">
-        Türkçe Babil Kütüphanesi · 32 Karakterlik Tersinir Feistel Mimarisi
+      <footer className="classic-footer">
+        Türkçe Babil Kütüphanesi ·{' '}
+        <a
+          href="https://github.com/dgstrkn/babil-kutuphanesi"
+          target="_blank"
+          rel="noreferrer"
+        >
+          GitHub
+        </a>
       </footer>
     </div>
   );

@@ -1,117 +1,147 @@
-import { useState } from 'react';
+import { FormEvent, useState } from 'react';
 import {
   ALPHABET,
   PAGE_LENGTH,
   PageAddress,
   SearchResult,
   TITLE_LENGTH,
+  VolumeAddress,
   normalizeTurkishText,
   searchPage,
   searchTitle,
 } from '../core/babel';
 
 interface SearchViewProps {
-  onFoundPage: (result: SearchResult) => void;
-  onFoundTitle: (addr: PageAddress) => void;
+  onOpenSearchResult: (result: SearchResult) => void;
+  onOpenTitleResult: (addr: PageAddress) => void;
 }
 
-export function SearchView({ onFoundPage, onFoundTitle }: SearchViewProps) {
+interface SearchBundle {
+  normalized: string;
+  exact: SearchResult;
+  randomPadded: SearchResult;
+  titleMatch: VolumeAddress;
+}
+
+export function SearchView({
+  onOpenSearchResult,
+  onOpenTitleResult,
+}: SearchViewProps) {
   const [query, setQuery] = useState('');
+  const [results, setResults] = useState<SearchBundle | null>(null);
+
   const normalized = normalizeTurkishText(query).slice(0, PAGE_LENGTH);
 
-  const handleExact = () => {
+  const handleSubmit = (e: FormEvent) => {
+    e.preventDefault();
     if (!normalized) return;
-    const res = searchPage(normalized, 'exact');
-    onFoundPage(res);
-  };
-
-  const handleRandomPadded = () => {
-    if (!normalized) return;
-    const res = searchPage(normalized, 'padded_random');
-    onFoundPage(res);
-  };
-
-  const handleTitleSearch = () => {
-    if (!normalized) return;
-    const volAddr = searchTitle(normalized.slice(0, TITLE_LENGTH));
-    onFoundTitle({ ...volAddr, page: 1 });
+    const exact = searchPage(normalized, 'exact');
+    const randomPadded = searchPage(normalized, 'padded_random');
+    const titleMatch = searchTitle(normalized.slice(0, TITLE_LENGTH));
+    setResults({
+      normalized,
+      exact,
+      randomPadded,
+      titleMatch,
+    });
   };
 
   return (
-    <div className="panel">
-      <h2>Kütüphanede Ara</h2>
-      <p>
-        Aklınıza gelen herhangi bir Türkçe cümleyi, şiiri veya kelimeyi yazın.
-        Babil algoritması bu metnin kütüphanede <strong>zaten var olduğu</strong>{' '}
-        tam altıgen, duvar, raf, cilt ve sayfa adresini hesaplayacaktır.
+    <div style={{ textAlign: 'center' }}>
+      <h2>Ara</h2>
+      <p style={{ maxWidth: '620px', margin: '0 auto 14px' }}>
+        3.200 karaktere kadar herhangi bir Türkçe metni arayın. Yalnızca
+        29 Türkçe küçük harf, boşluk, virgül ve nokta kullanılabilir
+        (büyük harfler otomatik dönüştürülür).
       </p>
 
-      <div className="form-field" style={{ marginBottom: '0.75rem' }}>
-        <label htmlFor="search-textarea">
-          Aranacak Metin ({normalized.length} / {PAGE_LENGTH} karakter)
-        </label>
-        <textarea
-          id="search-textarea"
-          className="input-textarea"
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="Örn: evren dedikleri bu kütüphane sonsuz sayıda altıgen galeriden oluşur."
-        />
-      </div>
+      <form onSubmit={handleSubmit}>
+        <div>
+          <textarea
+            className="classic-textarea"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Aramak istediğiniz metni buraya yazın..."
+          />
+        </div>
+        <div style={{ fontSize: '13px', color: '#555', margin: '6px 0 12px' }}>
+          {normalized.length} / {PAGE_LENGTH} karakter · Alfabe:{' '}
+          <code>{ALPHABET}</code>
+        </div>
+        <div>
+          <button
+            type="submit"
+            className="classic-btn"
+            disabled={!normalized}
+          >
+            Ara
+          </button>
+        </div>
+      </form>
 
-      <p className="meta-note">
-        Geçerli 32 karakterlik alfabe:{' '}
-        <span className="alphabet-pill">{ALPHABET}</span>
-        <br />
-        Büyük harfler (İ/i ve I/ı dahil) otomatik olarak Türkçe kurallarına göre
-        küçük harfe dönüştürülür.
-      </p>
+      {results && (
+        <div className="search-results">
+          <h3>Arama Sonuçları</h3>
 
-      {normalized && (
-        <div
-          style={{
-            background: 'var(--bg-parchment)',
-            border: '1px solid var(--border-subtle)',
-            padding: '0.65rem 0.85rem',
-            marginBottom: '1rem',
-            fontFamily: "'Courier Prime', monospace",
-            fontSize: '0.88rem',
-            wordBreak: 'break-word',
-          }}
-        >
-          <strong style={{ fontFamily: "'Cormorant Garamond', serif" }}>
-            Normalize edilmiş sorgu:
-          </strong>{' '}
-          {normalized}
+          <div className="search-result-item">
+            <div>
+              <button
+                type="button"
+                className="link-btn"
+                onClick={() => onOpenSearchResult(results.exact)}
+              >
+                Tam Eşleşme (yalnızca bu metin, geri kalanı boşluk)
+              </button>
+            </div>
+            <div className="search-result-addr">
+              Altıgen: {results.exact.address.hex.slice(0, 36)}
+              {results.exact.address.hex.length > 36 ? '...' : ''} · Duvar{' '}
+              {results.exact.address.wall} · Raf {results.exact.address.shelf} ·
+              Cilt {results.exact.address.volume} · Sayfa{' '}
+              {results.exact.address.page}
+            </div>
+          </div>
+
+          <div className="search-result-item">
+            <div>
+              <button
+                type="button"
+                className="link-btn"
+                onClick={() => onOpenSearchResult(results.randomPadded)}
+              >
+                Rastgele Karakterlerle (metniniz rastgele harflerin arasında)
+              </button>
+            </div>
+            <div className="search-result-addr">
+              Altıgen: {results.randomPadded.address.hex.slice(0, 36)}
+              {results.randomPadded.address.hex.length > 36 ? '...' : ''} ·
+              Duvar {results.randomPadded.address.wall} · Raf{' '}
+              {results.randomPadded.address.shelf} · Cilt{' '}
+              {results.randomPadded.address.volume} · Sayfa{' '}
+              {results.randomPadded.address.page}
+            </div>
+          </div>
+
+          <div className="search-result-item">
+            <div>
+              <button
+                type="button"
+                className="link-btn"
+                onClick={() =>
+                  onOpenTitleResult({ ...results.titleMatch, page: 1 })
+                }
+              >
+                Kitap Başlığı Eşleşmesi (ilk 25 karakter)
+              </button>
+            </div>
+            <div className="search-result-addr">
+              Altıgen: {results.titleMatch.hex} · Duvar{' '}
+              {results.titleMatch.wall} · Raf {results.titleMatch.shelf} · Cilt{' '}
+              {results.titleMatch.volume}
+            </div>
+          </div>
         </div>
       )}
-
-      <div className="btn-row">
-        <button
-          type="button"
-          className="btn"
-          disabled={!normalized}
-          onClick={handleRandomPadded}
-        >
-          Rastgele Karakterlerle Ara
-        </button>
-        <button
-          type="button"
-          className="btn btn-secondary"
-          disabled={!normalized}
-          onClick={handleExact}
-        >
-          Tam Eşleşme (Sadece Bu Metin)
-        </button>
-        <button
-          type="button"
-          className="btn btn-secondary"
-          disabled={!normalized}
-          onClick={handleTitleSearch}
-        >
-          Kitap Başlığı Olarak Ara (İlk 25 Karakter)
-        </button>
-      </div>
     </div>
   );
 }
